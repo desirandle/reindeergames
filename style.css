@@ -1202,3 +1202,57 @@ legend {
   }
 }
 
+/* ===== PUZZLE UPDATES I ADDED =====*/
+
+
+/* puzzle grid container */
+.puzzle-board-grid {
+  width: 100%;
+  height: 100%;
+  /* outer spacing around the tiles */
+  padding: 6px;
+}
+
+
+/* sliced picture tile button */
+.puzzle-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #29494e;
+  border-radius: 8px;
+  background-color: #0d2228;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+
+/* gold highlight on movable tiles when hovered */
+.puzzle-tile:not(:disabled):hover {
+  border-color: #f2c14e;
+  transform: scale(1.02);
+}
+
+
+/* open slot where tiles slide */
+.puzzle-tile.empty-tile {
+  background: #08181c;
+  border-style: dashed;
+}
+
+
+/* corner badge for the tile number */
+.tile-number {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f4f9fa;
+  background: rgba(13, 34, 40, 0.8);
+  border: 1px solid #507075;
+}
