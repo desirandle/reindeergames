@@ -679,11 +679,11 @@ function initGame() {
             themeVersion++;
         }
     });
-    board.addEventListener('keydown', event => {
-        if (!playable() || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-        event.preventDefault();
-        const blank = state.board.indexOf(0);
-        const size = state.size;
+    document.addEventListener('keydown', event => {
+        if (!active() || state.status !== 'active' || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        if (event.target.closest?.('input, select, textarea, [contenteditable]') || event.ctrlKey || event.altKey || event.metaKey) return;
+        event.preventDefault(); if (!playable()) return;
+        const size = state.size, blank = state.board.indexOf(0);
         const direction = {ArrowUp: size, ArrowDown: -size, ArrowLeft: 1, ArrowRight: -1};
         const tile = blank + direction[event.key];
         const distance = Math.abs(Math.floor(tile / size) - Math.floor(blank / size)) + Math.abs(tile % size - blank % size);
