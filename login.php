@@ -12,13 +12,16 @@ $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
 
 require_once __DIR__ . '/db_connect.php';
 
+// Error stays empty if no validation errors happen.
 $error = '';
 $username = '';
+// Send an already logged-in player to game.php.
 if (isset($_SESSION['username']) && $_SERVER['REQUEST_METHOD'] === 'GET') {
     header('Location: game.php');
     exit;
 }
 
+// A new login attempt must check the entered credentials again.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((is_string($_POST['username'] ?? null) ? $_POST['username'] : ''));
     $password = (is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
@@ -34,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Database unavailable. Check MySQL and the settings in db_connect.php.';
     } else {
         try {
+            // Look up the user with a prepared statement.
             $stmt = $conn->prepare('SELECT id, username, password_hash FROM users WHERE username = ? OR email = ? LIMIT 1');
             $stmt->bind_param('ss', $username, $username);
             $stmt->execute();
@@ -43,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Verify the saved hash and start a fresh authenticated session.
             if ($user && password_verify($password, $user['password_hash'])) {
                 session_regenerate_id(true);
+                // Clear old match tracking by replacing the session data.
                 $_SESSION = ['user_id' => (int)$user['id'], 'username' => $user['username']];
                 header('Location: game.php');
                 exit;
@@ -121,6 +126,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 </section>
   </main>
-  <footer class="site-footer"><span>❄ Reindeer Games</span><label class="motion-toggle"><input type="checkbox" id="pause-motion"> Pause animations</label><span>Winter Workshop · Project 03</span></footer>
+  <footer class="site-footer"><span>❄ Reindeer Games</span><span>Winter Workshop · Project 03</span></footer>
 </body>
 </html>

@@ -12,14 +12,17 @@ $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
 
 require_once __DIR__ . '/db_connect.php';
 
+// Error stays empty if no validation errors happen.
 $error = '';
 $username = $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Trim extra whitespace from the username and email.
     $username = trim((is_string($_POST['username'] ?? null) ? $_POST['username'] : ''));
     $email = trim((is_string($_POST['email'] ?? null) ? $_POST['email'] : ''));
     $password = (is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
     $confirm_password = (is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '');
 
+    // Register form validation, including the session token.
     $token = $_POST['csrf_token'] ?? '';
     if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
         $error = 'Your session expired. Please try again.';
@@ -38,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $inTransaction = false;
         try {
+            // Check if the username or email already exists.
             $check = $conn->prepare('SELECT id FROM users WHERE username = ? OR email = ? LIMIT 1');
             $check->bind_param('ss', $username, $email);
             $check->execute();
@@ -47,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($exists) {
                 $error = 'An account with that username or email already exists.';
             } else {
-                // Store a salted hash, never the original password.
+                // Hash the password before saving it to the database.
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
                 $conn->begin_transaction();
                 $inTransaction = true;
@@ -57,13 +61,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newUserId = $conn->insert_id;
                 $stmt->close();
 
-                // Keep account creation and its first story chapter together.
+                // Unlock Chapter 1 when the account is created. Save both together.
                 $story = $conn->prepare('INSERT INTO user_story (user_id, chapter) VALUES (?, 1)');
                 $story->bind_param('i', $newUserId);
                 $story->execute();
                 $story->close();
                 $conn->commit();
                 $inTransaction = false;
+                // Redirect to login.php on success.
                 header('Location: login.php?success=1');
                 exit;
             }
@@ -145,6 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 </section>
   </main>
-  <footer class="site-footer"><span>❄ Reindeer Games</span><label class="motion-toggle"><input type="checkbox" id="pause-motion"> Pause animations</label><span>Winter Workshop · Project 03</span></footer>
+  <footer class="site-footer"><span>❄ Reindeer Games</span><span>Winter Workshop · Project 03</span></footer>
 </body>
 </html>

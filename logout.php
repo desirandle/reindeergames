@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['csrf_token'])
     exit;
 }
 
+// Destroy the active session and remove its cookie.
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
     $params = session_get_cookie_params();
@@ -29,5 +30,6 @@ if (ini_get('session.use_cookies')) {
     ]);
 }
 session_destroy();
+// Send the player back to the starting page.
 header('Location: login.php');
 exit;
